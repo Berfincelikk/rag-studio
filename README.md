@@ -147,6 +147,15 @@ Citation validation checks that numeric references exist and that detected
 sentence segments contain citations. Invalid or missing references cause the
 generated answer to be withheld. Source mappings identify the retrieved chunks.
 A valid citation does not prove that the cited passage supports the claim.
+Citation-only answers and answers containing only whitespace, punctuation or
+symbols are withheld with `empty_answer`. The content check accepts Unicode
+letters and digits, including numeric answers. It does not determine whether
+arbitrary text is meaningful.
+
+The response includes `faithfulness_status: "not_evaluated"` for all validation
+outcomes. The existing `valid_references` status checks reference IDs and
+sentence coverage only. For example, a Friday answer citing a Thursday source
+can still have valid references. No semantic claim-support check is performed.
 Sentence splitting is heuristic and can misclassify abbreviations or formatting.
 A similarity threshold can reject weak matches but cannot establish answerability.
 Scanned PDFs require OCR. The current semantic implementation recomputes

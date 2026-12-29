@@ -26,3 +26,12 @@ class UIHelperTests(unittest.TestCase):
             result = run_query(chunks, "Atlas", k=1, model="local")
         self.assertEqual(result["answer"]["status"], "generation_unavailable")
         self.assertEqual(result["hits"][0]["source"], "notes.txt")
+
+    def test_empty_generated_answer_warns(self):
+        from unittest.mock import patch
+        chunks = ingest_uploads([("notes.txt", b"Atlas review Thursday")])
+        with patch("rag_studio.ui_helpers.generate", return_value="[1]."):
+            result = run_query(chunks, "Atlas", k=1, model="local")
+        self.assertEqual(result["answer"]["status"], "empty_answer")
+        self.assertTrue(result["insufficient"])
+        self.assertEqual(len(result["hits"]), 1)

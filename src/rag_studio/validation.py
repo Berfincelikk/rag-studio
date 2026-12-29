@@ -19,15 +19,18 @@ def validate_answer(text: str, hits: list[Hit]) -> dict:
     for segment in segments:
         refs = list(dict.fromkeys(int(i) for i in CITATION.findall(segment)))
         content = CITATION.sub("", segment).strip()
-        if content:
+        # Punctuation, whitespace, symbols and citation IDs alone are not an answer.
+        # Keep numeric answers such as "42 [1]" and Unicode letters.
+        if any(char.isalnum() for char in content):
             claims.append({"text": content, "citation_ids": refs})
     missing = any(not claim["citation_ids"] for claim in claims)
     status = ("insufficient_evidence" if not hits else
               "invalid_citations" if invalid else
-              "missing_citations" if not ids or not claims or missing else "valid_references")
+              "empty_answer" if not claims else
+              "missing_citations" if not ids or missing else "valid_references")
     sources = [{"citation_id": i, **hit.as_dict()} for i, hit in enumerate(hits, 1)]
     return {"answer": text if status == "valid_references" else None,
-            "status": status, "invalid_citation_ids": invalid,
+            "status": status, "faithfulness_status": "not_evaluated", "invalid_citation_ids": invalid,
             "claims": claims if status == "valid_references" else [],
             "sources": sources,
             "message": None if status == "valid_references" else
@@ -36,5 +39,6 @@ def validate_answer(text: str, hits: list[Hit]) -> dict:
 
 def insufficient_answer() -> dict:
     return {"answer": None, "status": "insufficient_evidence", "invalid_citation_ids": [],
+            "faithfulness_status": "not_evaluated",
             "claims": [], "sources": [],
             "message": "Cannot answer based on the available documents."}

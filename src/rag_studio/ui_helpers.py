@@ -55,4 +55,4 @@ def run_query(chunks, question, method="tfidf", k=3, candidates=20, constant=60,
     return {"hits": [h.as_dict() for h in hits], "answer": answer,
             "retrieval_ms": retrieval_ms, "rerank_ms": rerank_ms,
             "insufficient": not hits or (answer is not None and answer["status"] in
-                                          {"insufficient_evidence", "missing_citations", "invalid_citations"})}
+                                          {"insufficient_evidence", "empty_answer", "missing_citations", "invalid_citations"})}
