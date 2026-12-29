@@ -22,6 +22,7 @@ class EvaluationTests(unittest.TestCase):
         result = evaluate(chunks, cases, methods=("tfidf",), k=1)
         self.assertIn("baseline", result["tfidf"])
         self.assertIn("Precision@K", report(result, 1, 20, 60))
+        self.assertIn("Timings may include model loading and preparation", report(result, 1, 20, 60))
 
     def test_semantic_unavailable(self):
         with patch("rag_studio.evaluation.search", side_effect=ImportError("missing")):

@@ -148,7 +148,7 @@ Models are loaded from the local cache. Download the models you choose
 explicitly before use. Downloads require internet access and disk space.
 
 ~~~bash
-python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
+python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2', allow_patterns=['config.json','config_sentence_transformers.json','modules.json','sentence_bert_config.json','1_Pooling/config.json','model.safetensors','tokenizer.json','tokenizer_config.json','special_tokens_map.json','sentencepiece.bpe.model'])"
 python -c "from huggingface_hub import snapshot_download; snapshot_download('cross-encoder/mmarco-mMiniLMv2-L12-H384-v1', allow_patterns=['*.json','*.safetensors','*.txt','*.model'])"
 ~~~
 
@@ -191,9 +191,11 @@ The dataset identifies relevant chunks by source, page and chunk index.
 - **MRR@K** averages the reciprocal rank of the first relevant result, with
   zero for misses.
 
-The report includes average latency and reranking time. Model loading can
-contribute to these timings. Methods with unavailable dependencies are reported
-as unavailable.
+The report includes average retrieval latency and reranking time. Retrieval
+timing can include model loading, document and query encoding, and ranking.
+Reranking time can include model loading on first use. These timings do not
+separately measure model initialization or warm query latency. Methods with
+unavailable dependencies are reported as unavailable.
 
 A previous local run with K=3, 20 candidates and RRF constant 60 produced:
 

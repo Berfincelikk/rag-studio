@@ -19,6 +19,7 @@ with st.sidebar:
             with st.spinner("Reading documents..."):
                 st.session_state["chunks"] = ingest_uploads([(f.name, f.getvalue()) for f in uploads])
                 st.session_state.pop("result", None)
+                st.session_state.pop("result_settings", None)
             st.success("Documents indexed in this session.")
         except (OSError, ValueError, RuntimeError, ImportError) as exc:
             st.error(str(exc))
@@ -40,6 +41,12 @@ with st.sidebar:
     generate_answer = st.checkbox("Generate with Ollama")
     model = st.text_input("Ollama model", value="llama3.2", disabled=not generate_answer)
 
+settings = (method, int(k), use_rerank, int(candidates), int(constant), threshold,
+            generate_answer, model.strip() if generate_answer else None)
+if st.session_state.get("result_settings") != settings:
+    st.session_state.pop("result", None)
+    st.session_state.pop("result_settings", None)
+
 st.subheader("Ask a question")
 with st.form("question"):
     question = st.text_input("Question about your documents")
@@ -52,6 +59,7 @@ if submitted:
                 chunks, question, method, int(k), int(candidates), int(constant), threshold,
                 CrossEncoderReranker(DEFAULT_MODEL) if use_rerank else None,
                 model.strip() if generate_answer and model.strip() else None)
+            st.session_state["result_settings"] = settings
     except (OSError, ValueError, RuntimeError, ImportError, KeyError) as exc:
         st.error(f"Unable to complete the request. Check model installation and local Ollama availability. {exc}")
 

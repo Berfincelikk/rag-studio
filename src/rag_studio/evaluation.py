@@ -83,6 +83,7 @@ def evaluate(chunks, cases, methods=("tfidf", "semantic", "hybrid"), k=3,
 
 def report(results, k, candidate_k, constant):
     lines = [f"Retrieval evaluation | K={k} | candidates={candidate_k} | RRF constant={constant}",
+             "Timings may include model loading and preparation. Reranking time may include first-use model loading.",
              "", "| Method | Stage | Precision@K | Recall@K | MRR@K | Avg ms | Rerank ms |",
              "|---|---|---:|---:|---:|---:|---:|"]
     notes = []
