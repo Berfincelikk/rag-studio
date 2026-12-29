@@ -1,0 +1,9 @@
+{
+  "documents": ["atlas.md", "orbit.md"],
+  "cases": [
+    {"question": "When is the Atlas weekly review?", "relevant": [{"source": "atlas.md", "page": 1, "chunk": 0}]},
+    {"question": "How long are archived notes retained?", "relevant": [{"source": "atlas.md", "page": 1, "chunk": 0}]},
+    {"question": "What does the Orbit first release include?", "relevant": [{"source": "orbit.md", "page": 1, "chunk": 0}]},
+    {"question": "Which day is the release review?", "relevant": [{"source": "orbit.md", "page": 1, "chunk": 0}]}
+  ]
+}
