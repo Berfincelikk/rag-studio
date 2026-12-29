@@ -106,7 +106,11 @@ def semantic_retrieve(chunks: list[Chunk], question: str, k: int = 3):
     if not chunks:
         return []
     from sentence_transformers import SentenceTransformer
-    model = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+    try:
+        model = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+                                    local_files_only=True)
+    except OSError as exc:
+        raise RuntimeError("Semantic model is not cached. Download it explicitly as described in README.md.") from exc
     vectors = model.encode([c.text for c in chunks] + [question], normalize_embeddings=True)
     scores = vectors[:-1] @ vectors[-1]
     order = sorted(range(len(chunks)), key=lambda i: float(scores[i]), reverse=True)[:k]
